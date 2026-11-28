@@ -148,6 +148,13 @@
       <resource>
         <directory>src/main/resources</directory>
         <filtering>true</filtering>
+        <excludes><exclude>static/**</exclude></excludes>
+      </resource>
+      <!-- The built page holds @ characters of its own, so it is copied as it is. -->
+      <resource>
+        <directory>src/main/resources</directory>
+        <filtering>false</filtering>
+        <includes><include>static/**</include></includes>
       </resource>
     </resources>
     <plugins>

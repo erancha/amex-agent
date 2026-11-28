@@ -5,10 +5,10 @@ This document details the local setup, the tests and the scripts behind the
 describes what the scripts run. Each script's header comment is its full documentation, and
 `--help` prints it.
 
-**Contents:** [Working copy location](#working-copy-location) · [Configuration](#configuration) ·
-[Backend tests](#backend-tests) · [Deployment scripts (scripts/)](#deployment-scripts-scripts) ·
-[The EC2 stack](#the-ec2-stack) · [Registering a caller](#registering-a-caller) ·
-[Loading statements](#loading-statements) ·
+**Contents:** [Working copy location](#working-copy-location) · [Frontend](#frontend) ·
+[Configuration](#configuration) · [Backend tests](#backend-tests) ·
+[Deployment scripts (scripts/)](#deployment-scripts-scripts) · [The EC2 stack](#the-ec2-stack) ·
+[Registering a caller](#registering-a-caller) · [Loading statements](#loading-statements) ·
 [Running the agent on the host](#running-the-agent-on-the-host) · [Gotchas](#gotchas)
 
 ## Working copy location
@@ -16,6 +16,23 @@ describes what the scripts run. Each script's header comment is its full documen
 Keep the checkout on the WSL ext4 filesystem (`~/projects/java/amex-agent`) rather than under
 `/mnt/c`. WSL reaches Windows drives through a file-sharing protocol that makes every file open a
 round trip to the Windows side, and the Maven builds and the test runs open thousands of files.
+
+## Frontend
+
+The statements page is a React app in `frontend/`, bundled into one `statements.html` by Vite.
+`./scripts/test.sh` and the Dockerfile's `node:22-alpine` stage build it into
+`src/main/resources/static/`, which is build output and gitignored, so the agent serves it from
+there on the host and from the image's copy in Compose. `public/` holds `landing.css`, shared byte
+for byte with the other apps' landing pages, and the tab's icon; Vite copies both beside the page.
+The page's texts are in `frontend/src/i18n/`: `en.json` and `he.json` are the same in every card
+agent, `card.en.json` and `card.he.json` hold this agent's own.
+
+For work on the page, start the stack, then run `AGENT_ORIGIN=http://localhost:8020 npm run dev`
+in `frontend/`: it serves the page with hot reload at http://localhost:5173 and proxies `/api` to
+the agent at `AGENT_ORIGIN`, the edge's `EDGE_HOST_PORT`. Signing in there needs
+`http://localhost:5173` as a further authorized JavaScript origin of the Google client
+([Sign-in](sign-in.md#setting-up-google)). `npm run build` needs `PAGE_OUT_DIR`, the folder to
+build into, and `npm test` runs the component tests with vitest.
 
 ## Configuration
 
@@ -65,8 +82,10 @@ keyword table, so it needs no model or key ([Categorizer](architecture/categoriz
 ## Backend tests
 
 [`test.sh`](../scripts/test.sh) is the whole quality gate. It first runs `bash -n` on every
-script and the pre-commit hook and the shell tests under `scripts/tests/`, then the unit tests
-(`unit`, `mvn test`) or the unit and integration tests (`it`, `all` or no argument,
+script and the pre-commit hook and the shell tests under `scripts/tests/`, then lints (oxlint),
+tests (vitest) and builds the statements page into `src/main/resources/static/` (Node.js 22; it
+runs `npm ci` when `frontend/node_modules` is missing or older than the lockfile), then the
+unit tests (`unit`, `mvn test`) or the unit and integration tests (`it`, `all` or no argument,
 `mvn verify`). No test needs a model API key: the tests that boot the agent run under the `e2e`
 Spring profile, which categorizes with a built-in keyword table, and every test signs its own
 tokens rather than reach Google. The Redis integration tests start Redis in a container, so they
@@ -190,8 +209,9 @@ files; everything about the month's spending happens in the caller.
 
 For fast restarts, run one JVM with `mvn spring-boot:run` instead of the stack, from the repo
 root (the statements folder and the callers file are relative to it). Spring reads its settings
-from the environment, so source the three settings files first. The JVM listens on `SERVER_PORT`
-(8020) itself, so stop the stack before, and keeps its tasks in memory:
+from the environment, so source the three settings files first. The page is served from
+`src/main/resources/static/`, which `test.sh` builds (see [Frontend](#frontend)). The JVM
+listens on `SERVER_PORT` (8020) itself, so stop the stack before, and keeps its tasks in memory:
 
 ```bash
 ./scripts/docker-helper.sh --stop

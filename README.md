@@ -22,7 +22,8 @@ categorize its merchants, stream the rows back.
   sure the agent is of it: `high`, `medium` or `low`.
 - People download their monthly statement PDFs from the Amex site and load them on a web page of
   the agent, after signing in with their Google account; each person sees and deletes only their
-  own files. The agent never logs in to the card site.
+  own files. The agent never logs in to the card site. The page opens in **Hebrew, right to
+  left**, with a button to switch to **English**.
 - When the month's statement is not loaded yet, the agent pauses the request and names the page
   to load it on; once the person has loaded it, the caller continues the same request.
 - A month comes back whole or not at all: the rows are checked against the totals the statement
@@ -41,6 +42,7 @@ categorize its merchants, stream the rows back.
 - **A2A** — the official a2a-java 1.4 server library, JSON-RPC requests answered as SSE streams
 - **Model** — Spring AI with Anthropic or OpenAI, chosen by one setting, to categorize merchants
 - **Statements** — Apache PDFBox reads the card site's PDF from a folder per person on disk
+- **Statements page** — React, Vite and react-i18next (Hebrew and English), built into the image
 - **Auth** — Google ID tokens checked with nimbus-jose-jwt; a secret per registered caller
 - **Runtime** — Docker Compose: two replicas behind an nginx edge, sharing tasks through Redis,
   on the workstation or on an EC2 instance behind CloudFront (CloudFormation)
@@ -71,8 +73,9 @@ inside a replica, the boundaries between a card agent and its caller, and a page
 
 ## Getting started
 
-The stack runs with Docker Compose, on this machine or on an EC2 instance. It needs Docker, Java
-21 with Maven for the tests, and Python 3.11+ with openssl for `tools/validate.sh`.
+The stack runs with Docker Compose, on this machine or on an EC2 instance. It needs Docker. The
+tests need Java 21 with Maven and Node.js 22, and `tools/validate.sh` needs Python 3.11+ with
+openssl.
 
 1. Create a Google OAuth web client of the agent's own, with `http://localhost:8020` as its
    authorized JavaScript origin, for the statements page to sign in with
@@ -108,8 +111,8 @@ Docker. [Development & deployment](docs/development.md) has the details and the 
 
 - `init-env.sh` — creates the gitignored settings files under `scripts/lib/`; `deploy.sh` runs it
   first
-- `test.sh` — checks the scripts, then runs the unit tests (`unit`), or the unit and integration
-  tests (the default)
+- `test.sh` — checks the scripts, lints, tests and builds the statements page, then runs the unit
+  tests (`unit`), or the unit and integration tests (the default)
 - `deploy.sh` — builds and starts Redis, the replicas and the edge in Docker; `--ec2` does it on
   an EC2 instance behind CloudFront
 - `docker-helper.sh` — stops the stack, follows its logs or shows its containers
@@ -121,6 +124,7 @@ tools are listed in [scripts/tools/README.md](scripts/tools/README.md).
 
 - [Architecture](docs/architecture.md) — the Compose services, the boundaries, a summary per
   subsystem, the edge on EC2, storage and the codebase
+- [Features](docs/features.md) — what a person sees on the statements page, in both languages
 - [API endpoints](docs/api.md) — every route of the agent, who may call it and what it answers
 - [Workers' responsibilities and flows](docs/workers.md) — the lease sweep each replica runs
 - [A2A contract](docs/a2a-contract.md) — what amex-agent puts on the wire for the shared skill

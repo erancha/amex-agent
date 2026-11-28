@@ -3,6 +3,10 @@ __pycache__/
 .venv/
 .validate-venv/
 target/
+/frontend/node_modules/
+/frontend/dist/
+# The statements page built from frontend/ by scripts/test.sh and the Dockerfile.
+/src/main/resources/static/
 # The official A2A conformance suite, cloned by scripts/tools/validate.sh --tck.
 .tck/
 # The settings files init-env.sh creates from their committed .example.sh files.

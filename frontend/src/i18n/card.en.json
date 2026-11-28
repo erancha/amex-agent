@@ -1,0 +1,38 @@
+{
+  "storageKey": "amex-agent.language",
+  "accent": {
+    "light": "#15803d",
+    "dark": "#6cc28a"
+  },
+  "sourceUrl": "https://github.com/erancha/amex-agent",
+  "card": {
+    "name": "amex-agent"
+  },
+  "app": {
+    "title": "amex-agent statements"
+  },
+  "statements": {
+    "lead": "Load your American Express Israel statement PDFs into the folder amex-agent reads for you, or delete one from it."
+  },
+  "landing": {
+    "tagline": "Amex card charges, by category",
+    "pitch": "**Load your American Express statement PDFs here,** and the agent will read and analyze every charge on demand from a caller agent.",
+    "steps": {
+      "load": {
+        "text": "download them from the Amex site and load them here under any file name; each is filed under its billing month."
+      }
+    },
+    "details": [
+      "Every amount and date is read from the statement itself; **AI only picks each merchant's category.**",
+      "**A month comes back whole or not at all:** its charges are checked against the totals the statement prints.",
+      "The billing month is the month the card is charged: October's statement holds the September purchases.",
+      "Installments and purchases abroad are read the way Amex prints them.",
+      "When a month's statement is missing, the app that asked for it waits; once you load it here, the review goes on.",
+      "amex-agent never logs in to the Amex site: it reads only the statements you load.",
+      "One statement per month: to replace one, delete the old file first."
+    ],
+    "invite": {
+      "opening": "Hi! 👋 I got a recommendation for amex-agent, for anyone with an American Express Israel card who wants their monthly spending reviewed."
+    }
+  }
+}

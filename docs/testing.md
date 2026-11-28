@@ -15,8 +15,8 @@ tests sign their own tokens with a key they generate. This page details the test
 
 | Command | Runs | Needs |
 |---|---|---|
-| `./scripts/test.sh unit` | Script checks and shell tests, then unit tests | Java 21, Maven |
-| `./scripts/test.sh` (or `it`, `all`) | Script checks and shell tests, then unit and integration tests | Java 21, Maven, Docker for Redis |
+| `./scripts/test.sh unit` | Script checks and shell tests, the page's lint, tests and build, then unit tests | Java 21, Maven, Node.js 22 |
+| `./scripts/test.sh` (or `it`, `all`) | Script checks and shell tests, the page's lint, tests and build, then unit and integration tests | Java 21, Maven, Node.js 22, Docker for Redis |
 | `./scripts/tools/validate.sh` | The packaged jar, proved from the client side | Java 21, Maven, Python 3.11+, openssl |
 | `./scripts/tools/validate.sh --tck` | The above, then the A2A conformance suite | as above, plus network to fetch the suite |
 
@@ -30,7 +30,11 @@ Each test class mirrors the class it tests. What the unit layer pins, by area:
 - **Statement folders and the page.** Lookup by the month a file declares, whatever its name; two
   files for one month fail; each person sees only their own folder; an upload under any name, a
   path-like one included, lands only in the person's folder under its month's name; refused uploads
-  write nothing.
+  write nothing. Each refusal carries its type and the file or month it names; the server tests
+  run on a folder of stub page files, so none needs a built page.
+- **The statements page.** vitest runs the React components against a stand-in for the API: the
+  landing, the upload, list and delete flow, each refusal type worded in both languages with its
+  file and month isolated, and the switch between the languages.
 - **Categorizing.** Each merchant is classified once, in batches, with its sector; scores become
   confidence levels at the two thresholds; any answer outside the taxonomy or the score range is
   `uncategorized` and `low`; the prompt carries every category's guide.

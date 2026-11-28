@@ -9,3 +9,6 @@ scripts
 allowed-callers.yaml
 statements
 backup
+frontend/node_modules
+frontend/dist
+src/main/resources/static

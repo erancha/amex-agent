@@ -1,5 +1,11 @@
 package com.erancha.amexagent.card.infra;
 
+import static com.erancha.amexagent.card.api.StatementRejectedException.FOLDER_UNUSABLE;
+import static com.erancha.amexagent.card.api.StatementRejectedException.MONTH_COVERED;
+import static com.erancha.amexagent.card.api.StatementRejectedException.NOT_A_PDF;
+import static com.erancha.amexagent.card.api.StatementRejectedException.NO_SUCH_STATEMENT;
+import static com.erancha.amexagent.card.api.StatementRejectedException.UNREADABLE_STATEMENT;
+
 import com.erancha.amexagent.card.api.Statement;
 import com.erancha.amexagent.card.api.StatementRejectedException;
 import com.erancha.amexagent.card.api.StoredStatement;
@@ -89,7 +95,8 @@ public class StatementFolder {
 
   public synchronized StoredStatement add(String fileName, byte[] content) {
     if (!startsWith(content, PDF_SIGNATURE)) {
-      throw new StatementRejectedException(fileName + " is not a PDF file");
+      throw new StatementRejectedException(NOT_A_PDF, fileName + " is not a PDF file",
+          Map.of("file", fileName));
     }
     Path staged = null;
     try {
@@ -100,8 +107,10 @@ public class StatementFolder {
       Path target = dir.resolve(month + PDF);
       Indexed covering = indexForUpload().get(month);
       if (covering != null) {
-        throw new StatementRejectedException(
-            covering.file().getFileName() + " already covers " + month + "; remove it first");
+        String coveringFile = covering.file().getFileName().toString();
+        throw new StatementRejectedException(MONTH_COVERED,
+            coveringFile + " already covers " + month + "; remove it first",
+            Map.of("month", month.toString(), "file", coveringFile));
       }
       Files.move(staged, target);
       log.info("Loaded {} as billing month {}", target.getFileName(), month);
@@ -116,7 +125,8 @@ public class StatementFolder {
 
   public synchronized void remove(String fileName) {
     if (list().stream().noneMatch(s -> s.fileName().equals(fileName))) {
-      throw new StatementRejectedException(fileName + " is not a loaded statement");
+      throw new StatementRejectedException(NO_SUCH_STATEMENT,
+          fileName + " is not a loaded statement", Map.of("file", fileName));
     }
     Path file = dir.resolve(fileName);
     try {
@@ -137,11 +147,17 @@ public class StatementFolder {
     try (DirectoryStream<Path> files =
         Files.newDirectoryStream(dir, StatementFolder::isStatement)) {
       for (Path file : files) {
-        Statement statement = parsed(file).statement();
+        Statement statement;
+        try {
+          statement = parsed(file).statement();
+        } catch (StatementFormatException e) {
+          throw new UnusableFileException(file.getFileName().toString(), e);
+        }
         Indexed other = byMonth.put(statement.billingMonth(), new Indexed(file, statement));
         if (other != null) {
-          throw new StatementFormatException("Two files cover " + statement.billingMonth()
-              + ": " + other.file().getFileName() + " and " + file.getFileName() + "; keep one");
+          throw new UnusableFileException(file.getFileName().toString(),
+              "Two files cover " + statement.billingMonth() + ": " + other.file().getFileName()
+                  + " and " + file.getFileName() + "; keep one");
         }
       }
     } catch (IOException e) {
@@ -155,9 +171,10 @@ public class StatementFolder {
   private Map<YearMonth, Indexed> indexForUpload() {
     try {
       return index();
-    } catch (StatementFormatException e) {
-      throw new StatementRejectedException(
-          "The statements folder must be fixed first: " + e.getMessage(), e);
+    } catch (UnusableFileException e) {
+      throw new StatementRejectedException(FOLDER_UNUSABLE,
+          "The statements folder must be fixed first: " + e.getMessage(),
+          Map.of("file", e.fileName()), e);
     }
   }
 
@@ -165,8 +182,9 @@ public class StatementFolder {
     try {
       return parser.parse(staged);
     } catch (RuntimeException e) {
-      throw new StatementRejectedException(
-          fileName + " is not a readable statement: " + e.getMessage(), e);
+      throw new StatementRejectedException(UNREADABLE_STATEMENT,
+          fileName + " is not a readable statement: " + e.getMessage(), Map.of("file", fileName),
+          e);
     }
   }
 

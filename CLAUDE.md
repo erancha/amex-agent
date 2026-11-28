@@ -57,8 +57,9 @@ than the license contact (`PUBLISHED_SETTINGS` of `lib/settings-guard.sh`).
 - The test statement is `src/test/resources/statements/2026-10.pdf`, a real statement anonymized
   by `scripts/tools/anonymize-statement.py`. Every test runs on it.
 - `test.sh [all|unit|it]` — the whole quality gate: `bash -n` on every script and the hook, the
-  shell tests under `scripts/tests/`, then `mvn test` (`unit`) or `mvn verify`; no API key, but
-  the Redis ITs need Docker.
+  shell tests under `scripts/tests/`, the page's oxlint, vitest and build into
+  `src/main/resources/static/` (build output, gitignored), then `mvn test` (`unit`) or
+  `mvn verify`; no API key, but the Redis ITs need Docker.
 - `init-env.sh [--force]` — creates each missing gitignored `scripts/lib/secrets.sh`,
   `params.sh` and `aws-config.sh` from its `.example.sh`; an existing file is kept unless
   `--force` is given.

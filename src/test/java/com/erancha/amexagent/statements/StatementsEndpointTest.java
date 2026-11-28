@@ -5,15 +5,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.erancha.amexagent.auth.TestTokens;
 import com.erancha.amexagent.card.infra.PdfStatementParserTest;
+import com.jayway.jsonpath.JsonPath;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -124,78 +122,13 @@ class StatementsEndpointTest {
   }
 
   @Test
-  void page_explainsWhySigningInWithGoogleIsSafe() {
-    String page = client().get().uri("/statements.html").retrieve().body(String.class);
-    assertThat(page).contains("aria-expanded=\"false\"")
-        .contains(">Why sign in with Google?</button>")
-        .contains("aria-label=\"Close the explanation\"")
-        // Opening scrolls down to the explanation's last line.
-        .contains("getElementById(\"why-text\").scrollIntoView("
-            + "{ behavior: \"smooth\", block: \"end\" })")
-        // Opening it folds the pitch's details back.
-        .contains("if (open) showDetails(false);");
-    for (String lead : new String[] {"safer and easier",
-        "Google approves the sign-in.", "You stay in control:",
-        "No new password to remember,", "Google's protections work for you:"}) {
-      assertThat(page).contains("<strong>" + lead + "</strong>");
-    }
-    Matcher link = Pattern
-        .compile("<a href=\"https://support\\.google\\.com/accounts/answer/12921417\"[^>]*>")
-        .matcher(page);
-    assertThat(link.find()).isTrue();
-    assertThat(link.group()).contains("target=\"_blank\"").contains("rel=\"noreferrer\"")
-        .contains("aria-label=\"Google's full explanation (opens in a new tab)\"");
-  }
-
-  @Test
-  void page_signedOut_isTheSharedLandingCard() {
-    String page = normalized(client().get().uri("/statements.html").retrieve().body(String.class));
-    assertThat(page).contains("<link rel=\"icon\" href=\"favicon.svg\" type=\"image/svg+xml\">")
-        .contains("<link rel=\"stylesheet\" href=\"landing.css\">")
-        .contains("<main class=\"landing\" id=\"signin\" hidden>")
-        .contains("<h1 class=\"app-heading\"><img class=\"app-icon\" src=\"favicon.svg\" alt=\"\">"
-            + " amex-agent</h1>")
-        .contains("<p class=\"app-tagline landing-flash\">").doesNotContain("app-version")
-        .contains("<ol class=\"landing-steps\">")
-        .contains("<ul class=\"landing-details\" id=\"details\" hidden>")
-        .contains("<button type=\"button\" class=\"landing-more landing-flash\" id=\"more\""
-            + " aria-expanded=\"false\">More</button>")
-        .contains("<button type=\"button\" class=\"sign-in-button\" tabindex=\"-1\">"
-            + "<span class=\"sign-in-mark\" aria-hidden=\"true\">G</span>"
-            + "Sign in with Google</button>")
-        .contains("<div id=\"google-button\"></div>");
-    assertThat(page.split("<p class=\"landing-pitch\">", -1).length - 1).isEqualTo(1);
-    assertThat(page).contains("<strong>Charges are categorized on request</strong>");
-  }
-
-  @Test
-  void page_landingLinks_inviteOnWhatsAppAndOpenTheSource() {
-    String page = normalized(client().get().uri("/statements.html").retrieve().body(String.class));
-    Matcher footer =
-        Pattern.compile("<footer class=\"landing-links\">(.*?)</footer>").matcher(page);
-    assertThat(footer.find()).isTrue();
-    Matcher anchors = Pattern.compile("<a [^>]*>").matcher(footer.group(1));
-    List<String> links = new ArrayList<>();
-    while (anchors.find()) {
-      links.add(anchors.group());
-    }
-    assertThat(links).as("no demo link: amex-agent has no demo").hasSize(2);
-    assertThat(links.get(0)).contains("href=\"https://wa.me/?text=");
-    assertThat(links.get(1)).contains("href=\"https://github.com/erancha/amex-agent\"");
-    assertThat(links).allSatisfy(link -> assertThat(link).contains("target=\"_blank\"")
-        .contains("rel=\"noreferrer\""));
-    assertThat(footer.group(1))
-        .contains("<span class=\"link-mark\" aria-hidden=\"true\">\uD83D\uDCAC</span>");
-  }
-
-  @Test
   void landingStylesAndIcon_areServedOpen() throws IOException {
     ResponseEntity<byte[]> css = client().get().uri("/landing.css").retrieve()
         .toEntity(byte[].class);
     assertThat(css.getHeaders().getContentType().isCompatibleWith(MediaType.valueOf("text/css")))
         .isTrue();
     assertThat(css.getBody())
-        .isEqualTo(Files.readAllBytes(Path.of("src/main/resources/static/landing.css")));
+        .isEqualTo(Files.readAllBytes(Path.of("src/test/resources/static/landing.css")));
     ResponseEntity<String> icon = client().get().uri("/favicon.svg").retrieve()
         .toEntity(String.class);
     assertThat(icon.getHeaders().getContentType()).isEqualTo(MediaType.valueOf("image/svg+xml"));
@@ -208,10 +141,6 @@ class StatementsEndpointTest {
     }
   }
 
-  private static String normalized(String page) {
-    return String.join(" ", page.trim().split("\\s+"));
-  }
-
   @Test
   void api_withoutOrWithAnothersToken_is401NamingSignIn() throws IOException {
     for (String authorization : new String[] {null, "Basic abc",
@@ -222,6 +151,7 @@ class StatementsEndpointTest {
       assertThat(refused.getHeaders().getContentType())
           .isEqualTo(MediaType.APPLICATION_PROBLEM_JSON);
       assertThat(refused.getBody()).contains("Sign in with Google");
+      assertThat(problem(refused, "$.type")).isEqualTo("not-signed-in");
     }
     assertThat(upload(null, "2026-10.pdf", statement()).getStatusCode().value()).isEqualTo(401);
     assertThat(statements).isEmptyDirectory();
@@ -245,6 +175,9 @@ class StatementsEndpointTest {
     ResponseEntity<String> again = upload("2026-10.pdf", statement());
     assertThat(again.getStatusCode().value()).isEqualTo(400);
     assertThat(again.getBody()).contains("2026-10.pdf already covers 2026-10");
+    assertThat(problem(again, "$.type")).isEqualTo("month-covered");
+    assertThat(problem(again, "$.month")).isEqualTo("2026-10");
+    assertThat(problem(again, "$.file")).isEqualTo("2026-10.pdf");
   }
 
   @Test
@@ -264,6 +197,8 @@ class StatementsEndpointTest {
     assertThat(refused.getHeaders().getContentType())
         .isEqualTo(MediaType.APPLICATION_PROBLEM_JSON);
     assertThat(refused.getBody()).contains("2026-10.pdf is not a PDF file");
+    assertThat(problem(refused, "$.type")).isEqualTo("not-a-pdf");
+    assertThat(problem(refused, "$.file")).isEqualTo("2026-10.pdf");
     assertThat(statements).as("a refused upload creates no folder").isEmptyDirectory();
   }
 
@@ -275,6 +210,7 @@ class StatementsEndpointTest {
     ResponseEntity<String> refused = upload("2026-10.pdf", content);
     assertThat(refused.getStatusCode().value()).isEqualTo(413);
     assertThat(refused.getBody()).contains("upload limit");
+    assertThat(problem(refused, "$.type")).isEqualTo("file-too-large");
     assertThat(statements).isEmptyDirectory();
   }
 
@@ -292,5 +228,74 @@ class StatementsEndpointTest {
     ResponseEntity<String> refused = delete("2026-10.pdf");
     assertThat(refused.getStatusCode().value()).isEqualTo(400);
     assertThat(refused.getBody()).contains("2026-10.pdf is not a loaded statement");
+    assertThat(problem(refused, "$.type")).isEqualTo("no-such-statement");
+    assertThat(problem(refused, "$.file")).isEqualTo("2026-10.pdf");
+  }
+
+  @Test
+  void upload_notAStatement_isUnreadableNamingTheFileButNotTheParseError() {
+    ResponseEntity<String> refused =
+        upload("2026-10.pdf", "%PDF-1.7 truncated".getBytes(StandardCharsets.US_ASCII));
+    assertThat(refused.getStatusCode().value()).isEqualTo(400);
+    assertThat(problem(refused, "$.type")).isEqualTo("unreadable-statement");
+    assertThat(problem(refused, "$.file")).isEqualTo("2026-10.pdf");
+    assertThat(problem(refused, "$.detail").toString()).startsWith("2026-10.pdf is not a readable");
+    assertThat(refused.getBody()).as("only the detail carries the parse error")
+        .doesNotContain("\"reason\"");
+  }
+
+  @Test
+  void upload_whileAFolderFileIsUnreadable_isFolderUnusableNamingThatFile() throws IOException {
+    Files.createDirectories(mine());
+    Files.writeString(mine().resolve("bad.pdf"), "not a pdf");
+    ResponseEntity<String> refused = upload("2026-10.pdf", statement());
+    assertThat(refused.getStatusCode().value()).isEqualTo(400);
+    assertThat(problem(refused, "$.type")).isEqualTo("folder-unusable");
+    assertThat(problem(refused, "$.file")).isEqualTo("bad.pdf");
+  }
+
+  @Test
+  void aFolderFailure_is500WithoutItsServerPaths() throws IOException {
+    Files.createDirectories(mine());
+    Files.createSymbolicLink(mine().resolve("gone.pdf"), mine().resolve("nowhere.pdf"));
+    ResponseEntity<String> failed = list();
+    assertThat(failed.getStatusCode().value()).isEqualTo(500);
+    assertThat(problem(failed, "$.status")).isEqualTo(500);
+    assertThat(failed.getBody()).as("the cause stays in the log")
+        .doesNotContain("detail").doesNotContain(statements.toString());
+  }
+
+  @Test
+  void aRefusal_carriesNoInstance() {
+    ResponseEntity<String> refused = upload("x.pdf", "not a pdf".getBytes());
+    assertThat(problem(refused, "$.type")).isEqualTo("not-a-pdf");
+    assertThat(refused.getBody()).doesNotContain("instance");
+    assertThat(list(null).getBody()).doesNotContain("instance");
+  }
+
+  @Test
+  void upload_withoutAFilePart_isBadUpload() {
+    MultipartBodyBuilder parts = new MultipartBodyBuilder();
+    parts.part("other", "x");
+    ResponseEntity<String> refused = client().post().uri("/api/statements")
+        .header("Authorization", bearer(USER)).contentType(MediaType.MULTIPART_FORM_DATA)
+        .body(parts.build()).retrieve().onStatus(status -> true, (req, res) -> {})
+        .toEntity(String.class);
+    assertThat(refused.getStatusCode().value()).isEqualTo(400);
+    assertThat(problem(refused, "$.type")).isEqualTo("bad-upload");
+  }
+
+  @Test
+  void everyRefusalTypeIsDocumented() throws IOException {
+    String doc = Files.readString(Path.of("docs/api.md"));
+    for (String type : new String[] {"not-a-pdf", "unreadable-statement", "month-covered",
+        "folder-unusable", "no-such-statement", "file-too-large", "bad-upload",
+        "not-signed-in"}) {
+      assertThat(doc).contains("`" + type + "`");
+    }
+  }
+
+  private static Object problem(ResponseEntity<String> response, String path) {
+    return JsonPath.read(response.getBody(), path);
   }
 }

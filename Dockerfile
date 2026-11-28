@@ -1,4 +1,14 @@
 # syntax=docker/dockerfile:1
+# The statements page is built from frontend/ into one HTML file; like the jar, it is the same on
+# every processor, so this stage runs on the building machine's own platform too.
+FROM --platform=$BUILDPLATFORM node:22-alpine AS page
+WORKDIR /frontend
+# The lockfile installs first so source edits reuse the dependency layer.
+COPY frontend/package.json frontend/package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
+COPY frontend ./
+RUN PAGE_OUT_DIR=/page npm run build
+
 # The jar is the same on every processor, so Maven runs on the building machine's own platform;
 # only the runtime stage is built for the target, linux/arm64 for the EC2 instance.
 FROM --platform=$BUILDPLATFORM maven:3.9.9-eclipse-temurin-21 AS build
@@ -8,6 +18,7 @@ COPY pom.xml ./
 # so source edits do not re-download them.
 RUN --mount=type=cache,target=/root/.m2 mvn -q -B dependency:go-offline
 COPY src ./src
+COPY --from=page /page src/main/resources/static/
 RUN --mount=type=cache,target=/root/.m2 mvn -q -B -DskipTests package
 
 FROM eclipse-temurin:21-jre

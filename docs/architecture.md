@@ -82,8 +82,8 @@ hand-written because the Spring integration of a2a-java refuses streaming reques
 
 ## Statements
 
-One folder per person under the statements root, where a static page lets a person load and
-delete their own files. On every lookup the agent reads the folder's PDFs and maps each to the
+One folder per person under the statements root, where a page lets a person load and delete
+their own files. On every lookup the agent reads the folder's PDFs and maps each to the
 billing month it declares, so a file loaded while a task waits is found on `continue`. The parser
 checks every section against its printed total, so a month comes back whole or not at all. The
 person loads each statement; the agent never fetches one from the card site
@@ -141,8 +141,9 @@ Two halves: the packages that fit a2a-java into Spring and check who is calling,
 pipeline in layers ([Design patterns](design-patterns.md#layers-whose-imports-point-inwards)).
 
 - `src/main/java/…/` — the agent, in the packages `a2a`, `auth`, `card/{api,application,infra}`,
-  `statements` and `tck`; `src/main/resources/` holds the settings, the test profiles' settings
-  and the statements page, `nginx/` the edge's image and configuration.
+  `statements` and `tck`; `src/main/resources/` holds the settings and the test profiles' settings,
+  `frontend/` is the statements page, built into the gitignored `src/main/resources/static/`,
+  `nginx/` the edge's image and configuration.
 - `src/test/` — the unit and integration tests and the anonymized test statement.
 - `scripts/` — the operational scripts and `common.sh`, which they share
   ([Development & deployment](development.md#deployment-scripts-scripts)).

@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.YearMonth;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -164,7 +165,8 @@ class StatementFolderTest {
     for (byte[] content : new byte[][] {new byte[0], "<html>".getBytes(StandardCharsets.UTF_8)}) {
       assertThatThrownBy(() -> folder.add("2026-10.pdf", content))
           .isInstanceOf(StatementRejectedException.class)
-          .hasMessage("2026-10.pdf is not a PDF file");
+          .hasMessage("2026-10.pdf is not a PDF file")
+          .satisfies(e -> assertRefusal(e, "not-a-pdf", Map.of("file", "2026-10.pdf")));
     }
     assertThat(dir).isEmptyDirectory();
   }
@@ -175,7 +177,8 @@ class StatementFolderTest {
     byte[] broken = "%PDF-1.7 truncated".getBytes(StandardCharsets.US_ASCII);
     assertThatThrownBy(() -> folder.add("2026-10.pdf", broken))
         .isInstanceOf(StatementRejectedException.class)
-        .hasMessageStartingWith("2026-10.pdf is not a readable statement: ");
+        .hasMessageStartingWith("2026-10.pdf is not a readable statement: ")
+        .satisfies(e -> assertRefusal(e, "unreadable-statement", Map.of("file", "2026-10.pdf")));
     assertThat(dir).isEmptyDirectory();
   }
 
@@ -185,7 +188,9 @@ class StatementFolderTest {
     StatementFolder folder = new StatementFolder(dir, parser);
     assertThatThrownBy(() -> folder.add("2026-10.pdf", Files.readAllBytes(PDF)))
         .isInstanceOf(StatementRejectedException.class)
-        .hasMessage("statement (3).pdf already covers 2026-10; remove it first");
+        .hasMessage("statement (3).pdf already covers 2026-10; remove it first")
+        .satisfies(e -> assertRefusal(e, "month-covered",
+            Map.of("month", "2026-10", "file", "statement (3).pdf")));
     assertThat(folder.list()).extracting(StoredStatement::fileName)
         .containsExactly("statement (3).pdf");
   }
@@ -196,7 +201,8 @@ class StatementFolderTest {
     StatementFolder folder = new StatementFolder(dir, parser);
     assertThatThrownBy(() -> folder.add("2026-10.pdf", Files.readAllBytes(PDF)))
         .isInstanceOf(StatementRejectedException.class)
-        .hasMessageStartingWith("The statements folder must be fixed first: bad.pdf: ");
+        .hasMessageStartingWith("The statements folder must be fixed first: bad.pdf: ")
+        .satisfies(e -> assertRefusal(e, "folder-unusable", Map.of("file", "bad.pdf")));
     assertThat(dir.resolve("2026-10.pdf")).doesNotExist();
   }
 
@@ -221,9 +227,16 @@ class StatementFolderTest {
     for (String name : new String[] {"2026-09.pdf", "notes.txt", "../outside.pdf", ""}) {
       assertThatThrownBy(() -> folder.remove(name)).as(name)
           .isInstanceOf(StatementRejectedException.class)
-          .hasMessage(name + " is not a loaded statement");
+          .hasMessage(name + " is not a loaded statement")
+          .satisfies(e -> assertRefusal(e, "no-such-statement", Map.of("file", name)));
     }
     assertThat(folderDir.toFile().list()).containsExactlyInAnyOrder("2026-10.pdf", "notes.txt");
     assertThat(dir.resolve("outside.pdf")).exists();
+  }
+
+  private static void assertRefusal(Throwable e, String type, Map<String, String> fields) {
+    StatementRejectedException refusal = (StatementRejectedException) e;
+    assertThat(refusal.type()).isEqualTo(type);
+    assertThat(refusal.fields()).isEqualTo(fields);
   }
 }
