@@ -118,7 +118,7 @@ profiles are in [Development & deployment](development.md#configuration).
 The `edge` service is the one way in: on the workstation it publishes `EDGE_HOST_PORT` (8020) on
 the loopback interface, and on EC2 a CloudFront distribution of the stack's own in front of it
 gives the stack the address the card advertises there
-([ADR 0006](adr/0006-guest-on-loan-simulators-ec2-instance.md)). How it spreads calls is in
+([ADR 0006](adr/0006-guest-on-loan-analyzers-ec2-instance.md)). How it spreads calls is in
 [The edge service](architecture/scaling.md#the-edge-service); what the instance's Compose file
 changes and how images reach it in [The EC2 stack](development.md#the-ec2-stack).
 

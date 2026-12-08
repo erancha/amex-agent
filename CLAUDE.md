@@ -29,7 +29,7 @@ than the license contact (`PUBLISHED_SETTINGS` of `lib/settings-guard.sh`).
   repo's (`EC2_HOST_STACK` of `params.sh`); `docker-compose.ec2.yml` sets `APP_AGENT_URL` to the
   stack's CloudFront address.
 - `lib/ec2.sh`, `lib/settings-guard.sh`, `template-ec2.yaml` and `.githooks/pre-commit` are
-  byte-identical copies of loan-simulator's; change them there and copy them back.
+  byte-identical copies of loan-analyzer's; change them there and copy them back.
 - Before any AWS work, read this account's inventory, the
   `aws-account-inventory-<account ID>.md` under `/mnt/c/Projects/-- docs --/` that lists the
   Docker Compose repos: it holds the account's state, its ground rules for credentials and

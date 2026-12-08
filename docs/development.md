@@ -148,7 +148,7 @@ by default; an administrator has them all.
 ## The EC2 stack
 
 `./scripts/deploy.sh --ec2` runs the same Compose stack on an EC2 instance, behind a CloudFront
-distribution of its own ([ADR 0006](adr/0006-guest-on-loan-simulators-ec2-instance.md)), as a
+distribution of its own ([ADR 0006](adr/0006-guest-on-loan-analyzers-ec2-instance.md)), as a
 stack of the shared CloudFormation template, [`template-ec2.yaml`](../scripts/template-ec2.yaml),
 that hosts the instance or joins another Docker Compose repo's as a guest.
 
