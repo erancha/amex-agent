@@ -38,8 +38,8 @@ class LlmPropertiesTest {
 
   @Test
   void providerAndModelId_splitAtTheFirstColon() {
-    var llm = new LlmProperties("openai:org:gpt-5-mini");
+    var llm = new LlmProperties("openai:org:gpt-5.4-mini");
     assertThat(llm.provider()).isEqualTo("openai");
-    assertThat(llm.modelId()).isEqualTo("org:gpt-5-mini");
+    assertThat(llm.modelId()).isEqualTo("org:gpt-5.4-mini");
   }
 }

@@ -11,7 +11,7 @@ export APP_AUTH_CLIENT_ID=""
 
 # Required: provider:model of the chat model that categorizes merchants, for the provider
 # anthropic or openai. Classifying merchants with a usable confidence score wants the Haiku or
-# mini tier, not the smallest one: anthropic:claude-haiku-5-5 or openai:gpt-5-mini. The Spring
+# mini tier, not the smallest one: anthropic:claude-haiku-5-5 or openai:gpt-5.4-mini. The Spring
 # profile e2e replaces the model with a keyword table and needs neither this nor the key.
 export APP_LLM_MODEL="anthropic:claude-haiku-5-5"
 

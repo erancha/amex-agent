@@ -39,12 +39,12 @@ class ModelCostsTest {
   void theLineIsTheJsonObjectTheCostsReportReads() {
     var billed = new Billed(200, 50, 800, 0);
 
-    String line = ModelCosts.line("categorize", "openai:gpt-5-mini", billed, 1.234);
+    String line = ModelCosts.line("categorize", "openai:gpt-5.4-mini", billed, 1.234);
 
     assertThat(line).isEqualTo("{\"event\": \"model_call\", \"kind\": \"categorize\", "
-        + "\"model\": \"openai:gpt-5-mini\", \"input_tokens\": 200, \"output_tokens\": 50, "
+        + "\"model\": \"openai:gpt-5.4-mini\", \"input_tokens\": 200, \"output_tokens\": 50, "
         + "\"cache_read_tokens\": 800, \"cache_write_tokens\": 0, \"seconds\": 1.23, "
-        + "\"cost\": " + ModelCosts.cost("openai:gpt-5-mini", billed) + "}");
+        + "\"cost\": " + ModelCosts.cost("openai:gpt-5.4-mini", billed) + "}");
   }
 
   @Test

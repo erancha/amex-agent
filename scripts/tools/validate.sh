@@ -66,7 +66,7 @@ trap cleanup INT TERM EXIT
 # A health answer before launch means another agent (often an orphan of an interrupted run)
 # owns the port; checking against it would prove nothing about this build.
 # A model ModelCosts lists, since the agent refuses an unlisted one at boot.
-declare -A LISTED_MODEL=([anthropic]=claude-haiku-5-5 [openai]=gpt-5-mini)
+declare -A LISTED_MODEL=([anthropic]=claude-haiku-5-5 [openai]=gpt-5.4-mini)
 
 run_agent() {  # port profiles [provider, unread under the e2e profile]
   local url="http://localhost:$1" log="$ROOT/target/validate-$1.log" provider="${3:-}"

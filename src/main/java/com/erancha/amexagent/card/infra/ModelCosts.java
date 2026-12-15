@@ -31,8 +31,8 @@ final class ModelCosts {
       "claude-haiku-5-5", new double[] {0.10, 0.50, 0.01, 0.125},
       "claude-haiku-4-5-20251001", new double[] {1.0, 5.0, 0.1, 1.25},
       "gpt-6.2-astra", new double[] {8.0, 40.0, 0.4, 0.0},
-      "gpt-5-mini", new double[] {0.25, 2.0, 0.025, 0.0},
-      "gpt-5-nano", new double[] {0.05, 0.40, 0.005, 0.0});
+      "gpt-5.4-mini", new double[] {0.75, 4.50, 0.075, 0.0},
+      "gpt-5.4-nano", new double[] {0.20, 1.25, 0.02, 0.0});
 
   /**
    * Billed tokens of one call; reasoning counts as output. input leaves out the tokens read from
