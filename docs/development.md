@@ -22,10 +22,10 @@ round trip to the Windows side, and the Maven builds and the test runs open thou
 The statements page is a React app in `frontend/`, bundled into one `statements.html` by Vite.
 `./scripts/test.sh` and the Dockerfile's `node:22-alpine` stage build it into
 `src/main/resources/static/`, which is build output and gitignored, so the agent serves it from
-there on the host and from the image's copy in Compose. `public/` holds `landing.css`, shared byte
-for byte with the other apps' landing pages, and the tab's icon; Vite copies both beside the page.
-The page's texts are in `frontend/src/i18n/`: `en.json` and `he.json` are the same in every card
-agent, `card.en.json` and `card.he.json` hold this agent's own.
+there on the host and from the image's copy in Compose. `public/` holds `landing.css`, the shared
+stylesheet of the landing card, and the tab's icon; Vite copies both beside the page. The page's
+texts are in `frontend/src/i18n/`: `en.json` and `he.json` are the same in every card agent,
+`card.en.json` and `card.he.json` hold this agent's own.
 
 For work on the page, start the stack, then run `AGENT_ORIGIN=http://localhost:8020 npm run dev`
 in `frontend/`: it serves the page with hot reload at http://localhost:5173 and proxies `/api` to
@@ -87,10 +87,9 @@ tests (vitest) and builds the statements page into `src/main/resources/static/` 
 runs `npm ci` when `frontend/node_modules` is missing or older than the lockfile), then the
 unit tests (`unit`, `mvn test`) or the unit and integration tests (`it`, `all` or no argument,
 `mvn verify`). No test needs a model API key: the tests that boot the agent run under the `e2e`
-Spring profile, which categorizes with a built-in keyword table, and every test signs its own
-tokens rather than reach Google. The Redis integration tests start Redis in a container, so they
-need Docker. The scripts find a Java 21 on their own when the host default is newer
-(`ensure_java21` in `scripts/common.sh`).
+Spring profile, and every test signs its own tokens rather than reach Google. The Redis integration
+tests start Redis in a container, so they need Docker. The scripts find a Java 21 on their own when
+the host default is newer (`ensure_java21` in `scripts/common.sh`).
 
 [`tools/validate.sh`](../scripts/tools/validate.sh) runs the packaged jar on port 8021 and proves
 it from the client side as a registered caller; `--tck` also runs the official A2A conformance
@@ -104,9 +103,8 @@ Docker runs the stack; `deploy.sh` and `docker-helper.sh` stop when it is not re
 
 - [`deploy.sh`](../scripts/deploy.sh) — builds the images, starts Redis, the two replicas and the
   nginx edge in Docker, and returns once the edge answers the agent's health check on
-  http://localhost:8020. It stops early while no caller is registered. It ends with the values a
-  caller's operator registers this agent with: its name, the advertised A2A URL and the
-  statements page's URL.
+  http://localhost:8020. It ends with the values a caller's operator registers this agent with:
+  its name, the advertised A2A URL and the statements page's URL.
 - `deploy.sh --ec2` — deploys to an EC2 instance in the account of `aws-config.sh`, and needs the
   AWS CLI, `ssh` and `curl`; [The EC2 stack](#the-ec2-stack) has what it creates and runs there.
   It prints the CloudFront address to register with Google
@@ -116,8 +114,7 @@ Docker runs the stack; `deploy.sh` and `docker-helper.sh` stop when it is not re
   also drops the paused tasks held in the Redis volume, and on EC2 the statements volume.
   `--costs` sums the model calls of the running containers' logs by UTC day and by kind of call
   (a batch of merchants to categorize), in dollars at the prices of `ModelCosts.java` under
-  `card/infra/`. With `--ec2` as its first argument it acts on the instance, and
-  `--ec2 --delete-stack` deletes the guest stack.
+  `card/infra/`. With `--ec2` as its first argument it acts on the instance.
 - [`test.sh`](../scripts/test.sh) — the quality gate, above.
 - [`init-env.sh`](../scripts/init-env.sh) — creates the settings files, above; `--force`
   replaces existing ones, hand-filled keys included.
@@ -152,9 +149,9 @@ distribution of its own ([ADR 0006](adr/0006-guest-on-loan-analyzers-ec2-instanc
 stack of the shared CloudFormation template, [`template-ec2.yaml`](../scripts/template-ec2.yaml),
 that hosts the instance or joins another Docker Compose repo's as a guest.
 
-- **The stack.** The template, shared by every Docker Compose repo, opens
-  the edge's port in the host's security group to CloudFront's servers alone and points the
-  distribution at the instance. TLS ends at CloudFront; the hop to the instance is plain HTTP.
+- **The stack.** The template opens the edge's port in the host's security group to CloudFront's
+  servers alone and points the distribution at the instance. TLS ends at CloudFront; the hop to
+  the instance is plain HTTP.
 - **What differs on the instance** is in `docker-compose.ec2.yml`: images built for ARM, the edge
   published on the instance's address, the `statements` volume in place of this machine's folder,
   and services that start again with the instance.
@@ -163,7 +160,7 @@ that hosts the instance or joins another Docker Compose repo's as a guest.
   Compose runs there against that daemon. The callers registry reaches each replica as a Compose
   secret, which Compose writes into the container through the Docker API, on both targets alike.
 - **Addresses.** The Agent Card advertises the CloudFront address, which is also the statements
-  page's. A caller on the same instance, such as home-finance-agent, fetches the card at
+  page's. A caller on the same instance fetches the card at
   `http://host.docker.internal:8020` and then calls the advertised address.
 
 The stack is a host, with an instance of its own, while `EC2_HOST_STACK` of `params.sh` is blank.
@@ -202,8 +199,7 @@ and stores each upload under its billing month whatever the file is called, in a
 own. On this machine that folder is under `statements/`, which git ignores; on the EC2 instance
 it is in the `statements` volume, and the page is the way to load it. The site names a statement
 after its billing month, the month the card is charged: `2026-10.pdf` holds the September
-purchases charged on 2 October 2026, and answers a request for `2026-10`. The page only loads
-files; everything about the month's spending happens in the caller.
+purchases charged on 2 October 2026, and answers a request for `2026-10`.
 
 ## Running the agent on the host
 
@@ -220,8 +216,6 @@ listens on `SERVER_PORT` (8020) itself, so stop the stack before, and keeps its 
 
 ## Gotchas
 
-- The agent reads `allowed-callers.yaml` at startup, so registering or removing a caller takes a
-  `deploy.sh` run.
 - `A2ATransportIT` runs on the fixed port 18020, because the card advertises the URL the client
   calls.
 - A hand-written JSON-RPC call needs the `A2A-Version: 1.0` header, or the server answers

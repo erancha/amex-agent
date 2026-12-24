@@ -15,7 +15,7 @@ the stack in [Development & deployment](development.md), and how each part is te
 ```mermaid
 flowchart LR
   subgraph CALLER[Caller  - another operator]
-    C([A2A client, e.g. the home finance agent])
+    C([A2A client])
   end
   C -->|JSON-RPC + SSE<br/>person's ID token + caller secret| N
   subgraph AMX[amex-agent  - this repo]

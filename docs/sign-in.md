@@ -54,8 +54,8 @@ here.
    policy. **Create** finishes it. The app is now in **Testing**, which is where it stays: no
    verification, no publishing.
 3. **Add the test users.** Open **Audience** and, under **Test users**, add the household's
-   Google accounts. While an app is in testing, Google signs in nobody else, with an "access
-   blocked" page. **Data Access** stays empty: the agent needs no scope beyond the defaults.
+   Google accounts ([Who may sign in](#who-may-sign-in)). **Data Access** stays empty: the agent
+   needs no scope beyond the defaults.
 4. **Create the client.** Open **Clients → Create client**, choose **Web application**, give it a
    name, and under **Authorized JavaScript origins** add `http://localhost:8020`. Leave
    **Authorized redirect URIs** empty: the sign-in button hands the token to the page directly.

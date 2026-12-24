@@ -41,11 +41,10 @@ failure, nor overwrite a task another call completed.
 
 ## Scaling out
 
-Scaling out, as this page uses the term, is scalability in the classic sense: the agent serves
-more callers by adding replicas, and a caller's experience, the time a month takes to fetch and
-categorize, stays what it is from a single replica. The statements folder and the task store are
-shared; the merchant categories are not. Each replica keeps the categories it has decided in its
-own memory ([Merchant categories](../data-model.md#merchant-categories),
+The agent serves more callers by adding replicas, and a caller's experience, the time a month
+takes to fetch and categorize, stays what it is from a single replica. The statements folder and
+the task store are shared; the merchant categories are not. Each replica keeps the categories it
+has decided in its own memory ([Merchant categories](../data-model.md#merchant-categories),
 [categorizer.md](categorizer.md)), so a merchant one replica has categorized costs another replica,
 or the same one after a restart, a model call of its own.
 

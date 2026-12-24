@@ -38,8 +38,8 @@ is refused, is in [The statements page](architecture/statements.md#the-statement
 
 - `/statements.html` — the page itself, a static file built from `frontend/` that no controller
   declares; open.
-- `/landing.css` and `/favicon.svg` — the stylesheet of the page's signed-out landing card,
-  shared byte for byte with the author's other apps, and the tab's icon; static files, open.
+- `/landing.css` and `/favicon.svg` — the stylesheet of the page's signed-out landing card and
+  the tab's icon; static files, open.
 - `GET /api/auth/config` — this agent's Google client id for the page, `clientId`; open, and
   `null` when the agent runs with authentication off.
 - `GET /api/statements` — the person's statement files: `fileName`, `sizeBytes`, `modified`.

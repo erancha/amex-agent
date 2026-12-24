@@ -22,8 +22,8 @@ categorize its merchants, stream the rows back.
   sure the agent is of it: `high`, `medium` or `low`.
 - People download their monthly statement PDFs from the Amex site and load them on a web page of
   the agent, after signing in with their Google account; each person sees and deletes only their
-  own files. The agent never logs in to the card site. The page opens in **Hebrew, right to
-  left**, with a button to switch to **English**.
+  own files. The agent never logs in to the card site. The page opens in Hebrew, with a button
+  to switch to English.
 - When the month's statement is not loaded yet, the agent pauses the request and names the page
   to load it on; once the person has loaded it, the caller continues the same request.
 - A month comes back whole or not at all: the rows are checked against the totals the statement
@@ -42,7 +42,7 @@ categorize its merchants, stream the rows back.
 - **A2A** — the official a2a-java 1.4 server library, JSON-RPC requests answered as SSE streams
 - **Model** — Spring AI with Anthropic or OpenAI, chosen by one setting, to categorize merchants
 - **Statements** — Apache PDFBox reads the card site's PDF from a folder per person on disk
-- **Statements page** — React, Vite and react-i18next (Hebrew and English), built into the image
+- **Statements page** — React, Vite and react-i18next, built into the image
 - **Auth** — Google ID tokens checked with nimbus-jose-jwt; a secret per registered caller
 - **Runtime** — Docker Compose: two replicas behind an nginx edge, sharing tasks through Redis,
   on the workstation or on an EC2 instance behind CloudFront (CloudFormation)
@@ -78,8 +78,8 @@ tests need Java 21 with Maven and Node.js 22, and `tools/validate.sh` needs Pyth
 openssl.
 
 1. Create a Google OAuth web client of the agent's own, with `http://localhost:8020` as its
-   authorized JavaScript origin, for the statements page to sign in with
-   ([Sign-in](docs/sign-in.md#setting-up-google) walks the console).
+   authorized JavaScript origin, for the statements page to sign in with, and add your Google
+   account as a test user ([Sign-in](docs/sign-in.md#setting-up-google) walks the console).
 2. Run `./scripts/deploy.sh`. The first run creates the gitignored settings files under
    `scripts/lib/` from their `.example.sh` files, which explain each setting, then stops and
    names each setting left to fill in: the client id as `APP_AUTH_CLIENT_ID` in `params.sh`, and
@@ -124,7 +124,7 @@ tools are listed in [scripts/tools/README.md](scripts/tools/README.md).
 
 - [Architecture](docs/architecture.md) — the Compose services, the boundaries, a summary per
   subsystem, the edge on EC2, storage and the codebase
-- [Features](docs/features.md) — what a person sees on the statements page, in both languages
+- [Features](docs/features.md) — what a person sees on the statements page
 - [API endpoints](docs/api.md) — every route of the agent, who may call it and what it answers
 - [Workers' responsibilities and flows](docs/workers.md) — the lease sweep each replica runs
 - [A2A contract](docs/a2a-contract.md) — what amex-agent puts on the wire for the shared skill

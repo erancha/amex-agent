@@ -23,7 +23,7 @@ A request walks the [Architecture](../architecture.md) diagram left to right:
 - **Spring MVC transport**, hand-written and thin, reads the JSON-RPC call and streams the response
   back as SSE.
 - **a2a-java request handler**, the official server library, turns the call into a task, kept in
-  **Redis** so a task paused by one replica can be continued by any, and runs the executor for it.
+  **Redis**, and runs the executor for it.
 - **Executor** is this repo's card work: verify the person's token against **Google public keys**,
   have the **PDF parser** read that month's statement from the person's own folder in the
   **statements root**, and have the **Merchant categorizer** label the merchants, asking the
@@ -88,17 +88,11 @@ The executor runs the person check itself, after `TASK_STATE_SUBMITTED` and befo
 failed check is a task state the caller can act on rather than an HTTP refusal: the task pauses in
 `TASK_STATE_AUTH_REQUIRED`, the caller has the person sign in again and continues the same task.
 Each pause records the person, and a `continue` by another Google account is refused the same way.
-With auth off, as under the conformance suite, neither credential is read and every request is for
-`anonymous`.
 
 The statements page is the other way in. It signs in with this agent's own Google client
 ([sign-in.md](../sign-in.md)), and its API accepts only tokens issued to that client. A person
 uploads into, lists and deletes from the folder of their own `sub`; nobody else's folder is
 reachable, and an id shaped like a path is refused before it becomes one.
-
-The agent honors a Google token that was issued to a partner's client. That is the trust two
-services under one roof place in one identity provider; an agent operated by a separate company
-would more likely issue tokens of its own after verifying the person (OAuth 2.0 token exchange).
 
 ## Why a hand-written Spring transport
 

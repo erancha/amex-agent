@@ -141,7 +141,7 @@ public class StatementsEndpoint {
 
   /**
    * Spring fills an unset instance with the request path; an empty one is left out of the JSON,
-   * so this agent's problem documents carry the same fields as the other card agents'.
+   * so a problem document carries no field beyond the ones docs/api.md lists.
    */
   private static ProblemDetail withoutInstance(ProblemDetail problem) {
     problem.setInstance(URI.create(""));

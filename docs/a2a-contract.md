@@ -150,9 +150,8 @@ badly signed, or issued to a client other than the caller's registered one), the
 The same answer, with a text naming the cause, is given to a `continue` whose token names another
 Google account than the one the task was started for; the task serves only its own person.
 
-After either pause the agent ends the stream, so a waiting task holds no connection. A client that
-wants to keep listening calls `SubscribeToTask` with the task id; that stream opens with the task
-snapshot and stays open until the task changes.
+A waiting task holds no connection. A client that wants to keep listening calls `SubscribeToTask`
+with the task id; that stream opens with the task snapshot and stays open until the task changes.
 
 To resume, the client sends a new message on the same `taskId` and `contextId`, with the
 person's current token and the caller's secret as on every call:
@@ -199,11 +198,9 @@ fields:
 | `standingOrder`, `abroad`, `installment` | Read from the statement's own markings. |
 | `category`, `confidence` | The categorizer's answer; every other field comes from the statement without a model call. |
 
-The model's score stays inside the agent: from `APP_CATEGORIZER_HIGH_CONFIDENCE` up it is
-reported as `high`, from `APP_CATEGORIZER_MEDIUM_CONFIDENCE` up as `medium`, below that as
-`low`. A `low` row keeps the agent's best guess as its category, so the
-caller can confirm or correct it. A model answer outside the taxonomy or the score range is
-`"category": "uncategorized"` with `low` confidence.
+The model's score stays inside the agent, which reports only `high`, `medium` or `low`; the
+thresholds, and when a row is `uncategorized`, are in
+[Merchants, not rows](architecture/categorizer.md#merchants-not-rows).
 
 ## Authentication
 

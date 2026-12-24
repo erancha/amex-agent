@@ -28,10 +28,10 @@ import java.util.Set;
 /**
  * Verifies a Google ID token the way every service that trusts Google does: RS256 signature
  * against the issuer's published keys, the issuer, expiry, and the audience, which must be the
- * OAuth client the token was issued to. Google signs tokens with issuer "https://accounts.google.com"
- * or the bare "accounts.google.com"; both name the same issuer and both are accepted when the
- * configured issuer is Google's. Any other issuer is matched exactly, which is how tests run on a
- * key of their own.
+ * OAuth client the token was issued to. Google signs tokens with issuer
+ * "https://accounts.google.com" or the bare "accounts.google.com"; both name the same issuer and
+ * both are accepted when the configured issuer is Google's. Any other issuer is matched exactly,
+ * which is how tests run on a key of their own.
  */
 public class GoogleTokenVerifier {
   public static final String GOOGLE_ISSUER = "https://accounts.google.com";

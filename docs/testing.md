@@ -76,12 +76,11 @@ and call it as a registered caller would.
 
 `tools/validate.sh` packages the jar, starts it on port 8021 with a throwaway signing key standing
 in for Google and a caller registered by `tools/register-caller.sh`, and runs a Python client on the
-a2a-sdk, a second implementation of the protocol that the agent must agree with. It prints one
-`PASS` line per check and stops at the first failure: the card's skill, streaming and two security
-schemes; a covered month streaming its 24 categorized rows; a missing month pausing and asking again
-on `continue`; cancel of a waiting and of a completed task; both sign-in failures pausing in
-auth-required; a wrong secret answered with 401; and the statements API serving only the signed-in
-person.
+a2a-sdk. It prints one `PASS` line per check and stops at the first failure: the card's skill,
+streaming and two security schemes; a covered month streaming its 24 categorized rows; a missing
+month pausing and asking again on `continue`; cancel of a waiting and of a completed task; both
+sign-in failures pausing in auth-required; a wrong secret answered with 401; and the statements API
+serving only the signed-in person.
 
 It then boots the jar once per real model provider with a placeholder key, which proves each
 provider's runtime libraries ship in the jar. It refuses to start while one of its ports already

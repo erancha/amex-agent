@@ -7,12 +7,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.metadata.Usage;
 
 /**
- * What one model call costs, and the model_call log line that records it: the Java twin of
- * model_costs.py in the Python Docker repos, with the same prices and the same line, which
+ * What one model call costs, and the model_call log line that records it, which
  * scripts/lib/docker_helper.py, behind docker-helper.sh --costs, sums.
  *
  * Core responsibilities:
- * - PRICE_PER_MILLION: the listed prices of every model the Docker repos run
+ * - PRICE_PER_MILLION: the listed prices of every model a provider:model setting may name
  * - requirePrice: refuses a provider:model whose prices are not listed, before it is called
  * - billed: the tokens of one call at each rate, from Spring AI's usage
  * - log: one JSON line per answered call on the model_call logger
@@ -22,8 +21,7 @@ final class ModelCosts {
   private static final Logger LOG = LoggerFactory.getLogger(LOGGER_NAME);
 
   // Dollars per million input, output, cache-read and cache-write tokens, keyed by the model id of
-  // a provider:model setting: PRICE_PER_MILLION of model_costs.py, which a price change updates
-  // along with this table. Claude Haiku 5.5's prices hold for prompts up to 100K tokens, and the
+  // a provider:model setting. Claude Haiku 5.5's prices hold for prompts up to 100K tokens, and the
   // GPT-6 models' for prompts up to 272K.
   private static final Map<String, double[]> PRICE_PER_MILLION = Map.of(
       "claude-opus-5", new double[] {5.0, 25.0, 0.5, 6.25},
